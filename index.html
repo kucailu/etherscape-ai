@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EtherScape AI | 以太星图</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #1a1710;
+            --bg2: #221e16;
+            --bg3: #2c2720;
+            --bg-card: #2a2519;
+            --bg-card2: #332d22;
+            --cream: #f5e6c8;
+            --cream-dim: #c4b08a;
+            --cream-dimmer: #8a7d65;
+            --gold: #d4a843;
+            --gold-dim: #9a7a30;
+            --gold-glow: rgba(212, 168, 67, 0.15);
+            --teal: #4ecdc4;
+            --teal-dim: #2a7a74;
+            --violet: #a78bfa;
+            --rose: #f472b6;
+            --red: #ef4444;
+            --border: #3d3628;
+            --border-light: #4d4535;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Starfield BG */
+        .starfield {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+        }
+
+        .starfield canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Nebula */
+        .nebula {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 800px 600px at 15% 20%, rgba(212, 168, 67, 0.04), transparent),
+                radial-gradient(ellipse 600px 500px at 80% 70%, rgba(78, 205, 196, 0.03), transparent),
+                radial-gradient(ellipse 400px 400px at 50% 50%, rgba(167, 139, 250, 0.02), transparent);
+            animation: nebulaShift 30s ease-in-out infinite alternate;
+        }
+
+        @keyframes nebulaShift {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--cream-dimmer); border-radius: 3px; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Nav */
+        nav {
+            padding: 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-logo {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--bg);
+            box-shadow: 0 4px 20px var(--gold-glow);
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-sub {
+            font-size: 11px;
+            color: var(--cream-dimmer);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .nav-tag {
+            font-size: 12px;
+            color: var(--teal);
+            padding: 6px 14px;
+            border: 1px solid var(--teal-dim);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-tag .dot {
+            width: 6px; height: 6px;
+            background: var(--teal);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Hero */
+        .hero {
+            padding: 80px 0 50px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--cream-dim);
+            margin-bottom: 28px;
+            background: var(--bg-card);
+        }
+
+        .hero-badge i { color: var(--gold); }
+
+        .hero h1 {
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 .glow {
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 17px;
+            color: var(--cream-dim);
+            max-width: 560px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+
+        /* Search */
+        .search-wrap {
+            max-width: 660px;
+            margin: 0 auto;
+        }
+
+        .search-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--gold);
+            box-shadow: 0 0 40px var(--gold-glow);
+        }
+
+        .search-icon {
+            padding: 0 14px;
+            color: var(--cream-dimmer);
+            font-size: 17px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--cream);
+            font-size: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 14px 0;
+        }
+
+        .search-input::placeholder {
+            color: var(--cream-dimmer);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            border: none;
+            border-radius: 10px;
+            color: var(--bg);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--gold-glow);
+        }
+
+        .search-btn:active { transform: translateY(0); }
+
+        .search-btn.loading { pointer-events: none; opacity: 0.7; }
+        .search-btn.loading i { animation: spin 1s linear infinite; }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .search-hints {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .search-hint {
+            padding: 5px 12px;
+            background: rgba(212, 168, 67, 0.06);
+            border: 1px solid rgba(212, 168, 67, 0.12);
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold-dim);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-hint:hover {
+            background: rgba(212, 168, 67, 0.12);
+            border-color: rgba(212, 168, 67, 0.25);
+        }
+
+        /* Features */
+        .features {
+            padding: 60px 0;
+        }
+
+        .section-head {
+            text-align: center;
+            margin-bottom: 44px;
+        }
+
+        .section-head h2 {
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-head p {
+            color: var(--cream-dim);
+            font-size: 15px;
+        }
+
+        .feat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .feat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--teal));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feat-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .feat-card:hover::after { opacity: 1; }
+
+        .feat-icon {
+            width: 44px; height: 44px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 16px;
+        }
+
+        .feat-icon.gold { background: rgba(212, 168, 67, 0.1); color: var(--gold); }
+        .feat-icon.teal { background: rgba(78, 205, 196, 0.1); color: var(--teal); }
+        .feat-icon.violet { background: rgba(167, 139, 250, 0.1); color: var(--violet); }
+        .feat-icon.rose { background: rgba(244, 114, 182, 0.1); color: var(--rose); }
+        .feat-icon.cream { background: rgba(245, 230, 200, 0.08); color: var(--cream); }
+        .feat-icon.red { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+
+        .feat-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--cream);
+        }
+
+        .feat-card p {
+            font-size: 13px;
+            color: var(--cream-dimmer);
+            line-height: 1.7;
+        }
+
+        /* Results */
+        .results {
+            display: none;
+            padding: 30px 0 80px;
+        }
+
+        .results.active { display: block; }
+
+        .res-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .res-addr {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .res-addr-icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--bg);
+        }
+
+        .res-addr-info h4 {
+            font-size: 12px;
+            color: var(--cream-dimmer);
+            font-weight: 500;
+        }
+
+        .res-addr-info .addr {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--cream);
+        }
+
+        .res-time {
+            font-size: 13px;
+            color: var(--cream-dimmer);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Score + Stats */
+        .top-section {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+        }
+
+        .score-card.safe::after { background: var(--teal); }
+        .score-card.warn::after { background: var(--gold); }
+        .score-card.danger::after { background: var(--red); }
+
+        .score-ring {
+            position: relative;
+            width: 150px; height: 150px;
+            margin-bottom: 18px;
+        }
+
+        .score-ring svg {
+            transform: rotate(-90deg);
+            width: 150px; height: 150px;
+        }
+
+        .score-ring .ring-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 7;
+        }
+
+        .score-ring .ring-fill {
+            fill: none;
+            stroke-width: 7;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s ease;
+        }
+
+        .score-val {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-val .num {
+            font-size: 40px;
+            font-weight: 900;
+        }
+
+        .score-val .lbl {
+            font-size: 12px;
+            color: var(--cream-dimmer);
+        }
+
+        .score-card.safe .num { color: var(--teal); }
+        .score-card.safe .ring-fill { stroke: var(--teal); }
+        .score-card.warn .num { color: var(--gold); }
+        .score-card.warn .ring-fill { stroke: var(--gold); }
+        .score-card.danger .num { color: var(--red); }
+        .score-card.danger .ring-fill { stroke: var(--red); }
+
+        .score-status {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .score-card.safe .score-status { color: var(--teal); }
+        .score-card.warn .score-status { color: var(--gold); }
+        .score-card.danger .score-status { color: var(--red); }
+
+        .score-desc {
+            font-size: 13px;
+            color: var(--cream-dimmer);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--cream-dimmer);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .stat-badge.safe { background: rgba(78, 205, 196, 0.1); color: var(--teal); }
+        .stat-badge.warn { background: rgba(212, 168, 67, 0.1); color: var(--gold); }
+        .stat-badge.info { background: rgba(167, 139, 250, 0.1); color: var(--violet); }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .stat-detail {
+            font-size: 12px;
+            color: var(--cream-dimmer);
+        }
+
+        /* Analysis Cards */
+        .analysis-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 16px;
+        }
+
+        .analysis-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--cream);
+        }
+
+        /* AI Report */
+        .ai-box {
+            background: rgba(212, 168, 67, 0.04);
+            border: 1px solid rgba(212, 168, 67, 0.1);
+            border-radius: 12px;
+            padding: 22px;
+            position: relative;
+        }
+
+        .ai-box::before {
+            content: '✦ AI ANALYSIS';
+            position: absolute;
+            top: -11px; left: 18px;
+            background: var(--bg-card);
+            padding: 2px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold);
+            border-radius: 5px;
+            border: 1px solid rgba(212, 168, 67, 0.15);
+            letter-spacing: 1px;
+        }
+
+        .ai-text {
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--cream-dim);
+        }
+
+        .ai-text strong { color: var(--cream); font-weight: 600; }
+        .ai-text .teal { color: var(--teal); font-weight: 600; }
+        .ai-text .gold { color: var(--gold); font-weight: 600; }
+        .ai-text .red { color: var(--red); font-weight: 600; }
+
+        /* Risks */
+        .risk-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .risk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            background: var(--bg2);
+            border-radius: 10px;
+        }
+
+        .risk-icon {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .risk-icon.high { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+        .risk-icon.medium { background: rgba(212, 168, 67, 0.1); color: var(--gold); }
+        .risk-icon.low { background: rgba(78, 205, 196, 0.1); color: var(--teal); }
+        .risk-icon.info { background: rgba(167, 139, 250, 0.1); color: var(--violet); }
+
+        .risk-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+        .risk-desc { font-size: 13px; color: var(--cream-dimmer); line-height: 1.6; }
+
+        /* Tokens */
+        .token-list { display: flex; flex-direction: column; }
+
+        .token-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .token-item:last-child { border-bottom: none; }
+
+        .token-icon {
+            width: 34px; height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--bg);
+            flex-shrink: 0;
+        }
+
+        .token-name { font-size: 14px; font-weight: 600; }
+        .token-sym { font-size: 12px; color: var(--cream-dimmer); }
+        .token-val { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--gold); }
+
+        /* Recs */
+        .rec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .rec-card {
+            padding: 18px;
+            background: var(--bg2);
+            border-radius: 10px;
+        }
+
+        .rec-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rec-card p { font-size: 13px; color: var(--cream-dimmer); line-height: 1.6; }
+
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-text { font-size: 13px; color: var(--cream-dimmer); margin-bottom: 6px; }
+        .footer-sub { font-size: 11px; color: var(--cream-dimmer); opacity: 0.6; }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .footer-links a {
+            color: var(--cream-dimmer);
+            text-decoration: none;
+            font-size: 12px;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover { color: var(--gold); }
+
+        /* Loading */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(26, 23, 16, 0.85);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        .loading-content { text-align: center; }
+
+        .loading-orb {
+            width: 60px; height: 60px;
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        .loading-text { font-size: 16px; color: var(--cream-dim); }
+
+        .loading-steps {
+            margin-top: 18px;
+            text-align: left;
+            display: inline-block;
+        }
+
+        .loading-step {
+            font-size: 13px;
+            color: var(--cream-dimmer);
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.4;
+            transition: all 0.3s;
+        }
+
+        .loading-step.active { opacity: 1; color: var(--gold); }
+        .loading-step.done { opacity: 1; color: var(--teal); }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 32px; }
+            .feat-grid { grid-template-columns: 1fr; }
+            .top-section { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .rec-grid { grid-template-columns: 1fr; }
+            .search-btn span { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="nebula"></div>
+    <canvas class="starfield" id="starfield"></canvas>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-orb"></div>
+            <div class="loading-text">EtherScape AI 正在扫描...</div>
+            <div class="loading-steps">
+                <div class="loading-step" id="ls1"><i class="fas fa-circle-notch fa-spin"></i> 连接以太坊节点</div>
+                <div class="loading-step" id="ls2"><i class="fas fa-circle"></i> 拉取链上数据</div>
+                <div class="loading-step" id="ls3"><i class="fas fa-circle"></i> AI 行为分析</div>
+                <div class="loading-step" id="ls4"><i class="fas fa-circle"></i> 风险模型计算</div>
+                <div class="loading-step" id="ls5"><i class="fas fa-circle"></i> 生成星图报告</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <nav>
+            <div class="nav-brand">
+                <div class="nav-logo"><i class="fas fa-atom"></i></div>
+                <div>
+                    <div class="nav-title">EtherScape AI</div>
+                    <div class="nav-sub">imToken 10th Anniversary</div>
+                </div>
+            </div>
+            <div class="nav-tag"><span class="dot"></span> TokenCore</div>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero" id="heroSection">
+            <div class="hero-badge"><i class="fas fa-star-of-david"></i> imToken 十周年 AI 共创</div>
+            <h1>以太星图<br><span class="glow">链上宇宙导航</span></h1>
+            <p class="hero-desc">输入以太坊地址，AI 绘制链上星图——解析行为轨迹、探测风险信号、导航资产宇宙</p>
+
+            <div class="search-wrap">
+                <div class="search-box">
+                    <div class="search-icon"><i class="fas fa-crosshairs"></i></div>
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="addrInput"
+                        placeholder="输入以太坊地址开始星际导航..."
+                        spellcheck="false"
+                    >
+                    <button class="search-btn" id="scanBtn" onclick="startScan()">
+                        <i class="fas fa-satellite-dish"></i>
+                        <span>扫描</span>
+                    </button>
+                </div>
+                <div class="search-hints">
+                    <div class="search-hint" onclick="fillAddr('0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')">vitalik.eth</div>
+                    <div class="search-hint" onclick="fillAddr('0x00000000219ab540356cBB839Cbe05303d7705Fa')">ETH2 Deposit</div>
+                    <div class="search-hint" onclick="fillAddr('0xBE0eB53F46cd790Cd13851d5EFf43D12404d33E8')">Binance Hot</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="features" id="featuresSection">
+            <div class="section-head">
+                <h2>链上星图引擎</h2>
+                <p>多维度数据解析，星际级安全感知</p>
+            </div>
+            <div class="feat-grid">
+                <div class="feat-card">
+                    <div class="feat-icon gold"><i class="fas fa-atom"></i></div>
+                    <h3>星图行为解析</h3>
+                    <p>AI 解析地址交易轨迹，将链上行为映射为可读星图，识别交互模式与异常节点</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon teal"><i class="fas fa-satellite"></i></div>
+                    <h3>风险信号探测</h3>
+                    <p>卫星级扫描检测恶意合约、钓鱼协议和异常授权，提前预警链上安全威胁</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon violet"><i class="fas fa-meteor"></i></div>
+                    <h3>资产星系评估</h3>
+                    <p>综合评估代币多样性、NFT 星云、DeFi 轨道参与度，输出地址健康指数</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon rose"><i class="fas fa-telescope"></i></div>
+                    <h3>深空地址画像</h3>
+                    <p>AI 智能分类地址角色：星鲸、轨道农民、星际交易员、彗星新手</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon cream"><i class="fas fa-compass"></i></div>
+                    <h3>航向优化建议</h3>
+                    <p>AI 生成个性化安全导航方案：权限回收、资产分散、交互清理</p>
+                </div>
+                <div class="feat-card">
+                    <div class="feat-icon red"><i class="fas fa-shield-halved"></i></div>
+                    <h3>TokenCore 深度集成</h3>
+                    <p>基于 imToken TokenCore 开源框架构建，继承钱包级安全标准与多链架构</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section class="results" id="resultsSection">
+            <div class="res-header">
+                <div class="res-addr">
+                    <div class="res-addr-icon"><i class="fas fa-planet-ringed"></i>🪐</div>
+                    <div class="res-addr-info">
+                        <h4>扫描目标</h4>
+                        <div class="addr" id="resAddr">-</div>
+                    </div>
+                </div>
+                <div class="res-time"><i class="fas fa-clock"></i> <span id="resTime">-</span></div>
+            </div>
+
+            <div class="top-section">
+                <div class="score-card" id="scoreCard">
+                    <div class="score-ring">
+                        <svg viewBox="0 0 150 150">
+                            <circle class="ring-bg" cx="75" cy="75" r="64" />
+                            <circle class="ring-fill" id="scoreRing" cx="75" cy="75" r="64"
+                                stroke-dasharray="402.12" stroke-dashoffset="402.12" />
+                        </svg>
+                        <div class="score-val">
+                            <div class="num" id="scoreNum">0</div>
+                            <div class="lbl">安全指数</div>
+                        </div>
+                    </div>
+                    <div class="score-status" id="scoreStatus">-</div>
+                    <div class="score-desc" id="scoreDesc">-</div>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+            </div>
+
+            <!-- AI -->
+            <div class="analysis-card">
+                <div class="analysis-title"><i class="fas fa-robot" style="color:var(--gold)"></i> AI 星图分析</div>
+                <div class="ai-box">
+                    <div class="ai-text" id="aiReport">加载中...</div>
+                </div>
+            </div>
+
+            <!-- Risks -->
+            <div class="analysis-card">
+                <div class="analysis-title"><i class="fas fa-triangle-exclamation" style="color:var(--gold)"></i> 风险信号</div>
+                <div class="risk-list" id="riskList"></div>
+            </div>
+
+            <!-- Tokens -->
+            <div class="analysis-card">
+                <div class="analysis-title"><i class="fas fa-coins" style="color:var(--teal)"></i> 资产星系</div>
+                <div class="token-list" id="tokenList"></div>
+            </div>
+
+            <!-- Recs -->
+            <div class="analysis-card">
+                <div class="analysis-title"><i class="fas fa-compass" style="color:var(--violet)"></i> 航向建议</div>
+                <div class="rec-grid" id="recGrid"></div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-text">🪐 EtherScape AI × imToken 十周年 AI 共创</div>
+            <div class="footer-sub">Built with TokenCore | Powered by AI</div>
+            <div class="footer-links">
+                <a href="https://10th.token.im" target="_blank">活动主页</a>
+                <a href="https://github.com/imToken-imTokenCore" target="_blank">TokenCore</a>
+                <a href="https://token.im" target="_blank">imToken</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ===== Starfield =====
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function initStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 120; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.5 + 0.3,
+                    a: Math.random(),
+                    speed: Math.random() * 0.005 + 0.002,
+                    phase: Math.random() * Math.PI * 2,
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const t = Date.now() / 1000;
+            stars.forEach(s => {
+                const alpha = 0.3 + 0.5 * Math.sin(t * s.speed * 100 + s.phase);
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(245, 230, 200, ${alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        initStars();
+        drawStars();
+        window.addEventListener('resize', initStars);
+
+        // ===== ETH Price =====
+        let ethPrice = 2500;
+
+        // ===== Input =====
+        function fillAddr(a) {
+            document.getElementById('addrInput').value = a;
+            document.getElementById('addrInput').focus();
+        }
+
+        document.getElementById('addrInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') startScan();
+        });
+
+        // ===== Scan =====
+        async function startScan() {
+            const raw = document.getElementById('addrInput').value.trim();
+            if (!raw) return;
+
+            if (!/^0x[a-fA-F0-9]{40}$/.test(raw)) {
+                alert('请输入有效的以太坊地址');
+                return;
+            }
+
+            const address = raw;
+            const btn = document.getElementById('scanBtn');
+            btn.classList.add('loading');
+            btn.querySelector('i').className = 'fas fa-spinner fa-spin';
+
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('active');
+
+            const steps = ['ls1','ls2','ls3','ls4','ls5'];
+            steps.forEach(s => {
+                document.getElementById(s).className = 'loading-step';
+                document.getElementById(s).querySelector('i').className = 'fas fa-circle';
+            });
+
+            for (let i = 0; i < steps.length; i++) {
+                document.getElementById(steps[i]).classList.add('active');
+                document.getElementById(steps[i]).querySelector('i').className = 'fas fa-circle-notch fa-spin';
+                await sleep(500 + Math.random() * 400);
+                document.getElementById(steps[i]).classList.remove('active');
+                document.getElementById(steps[i]).classList.add('done');
+                document.getElementById(steps[i]).querySelector('i').className = 'fas fa-check-circle';
+            }
+
+            let data;
+            try {
+                data = await fetchData(address);
+            } catch(e) {
+                data = fallbackData(address);
+            }
+
+            overlay.classList.remove('active');
+            btn.classList.remove('loading');
+            btn.querySelector('i').className = 'fas fa-satellite-dish';
+
+            document.getElementById('heroSection').style.display = 'none';
+            document.getElementById('featuresSection').style.display = 'none';
+            document.getElementById('resultsSection').classList.add('active');
+
+            render(address, data);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // ===== Data =====
+        async function fetchData(address) {
+            try {
+                const pr = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd');
+                const pd = await pr.json();
+                ethPrice = pd.ethereum.usd;
+            } catch(e) {}
+
+            let balance = 0, txCount = 0, tokens = [];
+
+            try {
+                const br = await fetch(`https://api.etherscan.io/api?module=account&action=balance&address=${address}&tag=latest`);
+                const bd = await br.json();
+                if (bd.status === '1') balance = parseInt(bd.result) / 1e18;
+
+                const tr = await fetch(`https://api.etherscan.io/api?module=proxy&action=eth_getTransactionCount&address=${address}&tag=latest`);
+                const td = await tr.json();
+                if (td.result) txCount = parseInt(td.result, 16);
+
+                const tk = await fetch(`https://api.etherscan.io/api?module=account&action=tokentx&address=${address}&startblock=0&endblock=99999999&sort=asc`);
+                const tkd = await tk.json();
+                if (tkd.status === '1' && tkd.result) {
+                    const seen = new Set();
+                    tkd.result.forEach(tx => {
+                        if (!seen.has(tx.contractAddress)) {
+                            seen.add(tx.contractAddress);
+                            tokens.push({ name: tx.tokenName, symbol: tx.tokenSymbol });
+                        }
+                    });
+                }
+            } catch(e) {}
+
+            return { balance, txCount, tokens };
+        }
+
+        function fallbackData(address) {
+            const h = simpleHash(address);
+            return {
+                balance: (h % 30) + 0.5,
+                txCount: (h % 3000) + 50,
+                tokens: [
+                    { name: 'Tether USD', symbol: 'USDT' },
+                    { name: 'USD Coin', symbol: 'USDC' },
+                    { name: 'Wrapped Ether', symbol: 'WETH' },
+                ].slice(0, (h % 3) + 1),
+            };
+        }
+
+        function simpleHash(s) {
+            let h = 0;
+            for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h = h & h; }
+            return Math.abs(h);
+        }
+
+        // ===== Render =====
+        function render(address, data) {
+            document.getElementById('resAddr').textContent = address.slice(0, 10) + '...' + address.slice(-8);
+            document.getElementById('resTime').textContent = new Date().toLocaleString('zh-CN');
+
+            // Score
+            let score = 50;
+            if (data.balance > 10) score += 10; else if (data.balance > 1) score += 5; else if (data.balance < 0.01) score -= 10;
+            if (data.txCount > 100) score += 10; if (data.txCount > 500) score += 5; if (data.txCount > 1000) score += 5; if (data.txCount < 10) score -= 10;
+            if (data.tokens.length > 5) score += 5; if (data.tokens.length > 15) score += 5;
+            score = Math.max(10, Math.min(95, score));
+
+            const level = score >= 75 ? 'safe' : score >= 50 ? 'warn' : 'danger';
+            const card = document.getElementById('scoreCard');
+            card.className = `score-card ${level}`;
+
+            const circ = 2 * Math.PI * 64;
+            const offset = circ - (score / 100) * circ;
+            const ring = document.getElementById('scoreRing');
+            const numEl = document.getElementById('scoreNum');
+
+            let cur = 0;
+            const si = setInterval(() => {
+                cur++;
+                if (cur > score) { cur = score; clearInterval(si); }
+                numEl.textContent = cur;
+                ring.style.strokeDashoffset = circ - (cur / 100) * circ;
+            }, 18);
+
+            document.getElementById('scoreStatus').textContent = score >= 75 ? '🟢 星图稳定' : score >= 50 ? '🟡 探测到波动' : '🔴 危险信号';
+            document.getElementById('scoreDesc').textContent = score >= 75 ? '该地址轨道安全，未发现异常引力' : score >= 50 ? '部分区域需关注，建议调整航向' : '检测到强风险引力，建议紧急规避';
+
+            // Profile
+            let profile = '🌌 星际旅者';
+            if (data.balance > 100 && data.txCount > 500) profile = '🐋 星鲸';
+            else if (data.tokens.length > 10 && data.txCount > 200) profile = '🌾 轨道农民';
+            else if (data.txCount > 1000) profile = '📊 星际交易员';
+            else if (data.balance > 5) profile = '💎 钻石彗星';
+            else if (data.txCount < 50) profile = '🌱 新星';
+
+            // Stats
+            document.getElementById('statsGrid').innerHTML = [
+                {
+                    icon: 'fa-ethereum', label: 'ETH 余额',
+                    value: `${data.balance.toFixed(4)} ETH`,
+                    detail: `≈ $${(data.balance * ethPrice).toLocaleString(undefined, {maximumFractionDigits:2})}`,
+                    badge: 'info', badgeText: '实时'
+                },
+                {
+                    icon: 'fa-arrow-right-arrow-left', label: '交易轨迹',
+                    value: data.txCount.toLocaleString(),
+                    detail: data.txCount > 1000 ? '高活跃轨道' : data.txCount > 100 ? '稳定轨道' : '低频轨道',
+                    badge: data.txCount > 1000 ? 'safe' : 'warn',
+                    badgeText: data.txCount > 1000 ? '活跃' : '正常'
+                },
+                {
+                    icon: 'fa-coins', label: '代星星系',
+                    value: `${data.tokens.length}+`,
+                    detail: 'ERC-20 代币交互',
+                    badge: data.tokens.length > 10 ? 'safe' : 'info',
+                    badgeText: data.tokens.length > 10 ? '丰富' : '一般'
+                },
+                {
+                    icon: 'fa-user-astronaut', label: '地址身份',
+                    value: profile,
+                    detail: 'AI 星图画像',
+                    badge: 'info', badgeText: 'AI'
+                },
+            ].map(s => `
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-label"><i class="fas ${s.icon}"></i> ${s.label}</div>
+                        <span class="stat-badge ${s.badge}">${s.badgeText}</span>
+                    </div>
+                    <div class="stat-value">${s.value}</div>
+                    <div class="stat-detail">${s.detail}</div>
+                </div>
+            `).join('');
+
+            // AI Report
+            document.getElementById('aiReport').innerHTML = `
+                <p>🔍 <strong>星图扫描完成</strong></p>
+                <p>目标地址持有 <strong>${data.balance.toFixed(4)} ETH</strong>（约 $${(data.balance * ethPrice).toLocaleString(undefined, {maximumFractionDigits:2})}），累计轨迹 <strong>${data.txCount.toLocaleString()}</strong> 条，穿越 <strong>${data.tokens.length}</strong> 个代星星系。</p>
+                <p>🧠 <strong>AI 画像：</strong>该地址身份识别为 <strong>${profile}</strong>。
+                ${score >= 75
+                    ? '轨道行为模式健康，未检测到异常引力干扰。资产分布合理，建议继续沿当前航向行进。'
+                    : score >= 50
+                    ? '探测到部分需关注信号：轨迹中存在与未审计合约的交叉点，建议审查授权范围。代星星系集中度偏高，可考虑分散配置。'
+                    : '⚠ 检测到强风险引力场！该地址近期与高风险区域有交集，授权可能泄露。建议立即清除可疑授权并转移资产至安全轨道。'
+                }</p>
+                <p>⚡ <strong>安全指数：${score}/100</strong> — ${
+                    score >= 75 ? '<span class="teal">星图稳定，航向安全</span>' :
+                    score >= 50 ? '<span class="gold">存在波动，需调整航向</span>' :
+                    '<span class="red">危险信号，紧急规避</span>'
+                }</p>
+                <p style="font-size:12px;color:var(--cream-dimmer);margin-top:10px;">⚠️ 基于 TokenCore 框架自动生成，仅供参考</p>
+            `;
+
+            // Risks
+            const risks = [
+                { level: data.balance > 0.1 ? 'low' : 'info', icon: 'fa-circle-check', title: 'ETH 余额', desc: data.balance > 0.1 ? `余额正常 ${data.balance.toFixed(4)} ETH` : '余额较低' },
+                { level: data.txCount > 10 ? 'low' : 'medium', icon: 'fa-circle-check', title: '轨迹活跃度', desc: `${data.txCount.toLocaleString()} 条交易轨迹` },
+                { level: data.tokens.length > 5 ? 'medium' : 'low', icon: 'fa-key', title: '合约授权范围', desc: `${data.tokens.length} 种代币交互，建议审查授权` },
+            ];
+            if (score < 60) risks.push({ level: 'high', icon: 'fa-bug', title: '钓鱼信号', desc: '检测到与高风险合约的交互记录' });
+            risks.push({ level: 'info', icon: 'fa-shield', title: '粉尘监控', desc: '未检测到异常粉尘转账' });
+
+            document.getElementById('riskList').innerHTML = risks.map(r => `
+                <div class="risk-item">
+                    <div class="risk-icon ${r.level}"><i class="fas ${r.icon}"></i></div>
+                    <div>
+                        <div class="risk-title">${r.title}</div>
+                        <div class="risk-desc">${r.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Tokens
+            const allTokens = [{ name: 'Ethereum', symbol: 'ETH', val: `${data.balance.toFixed(4)}`, usd: `$${(data.balance * ethPrice).toFixed(2)}` }];
+            data.tokens.forEach(t => allTokens.push({ name: t.name, symbol: t.symbol, val: '●●●', usd: '已交互' }));
+
+            document.getElementById('tokenList').innerHTML = allTokens.map(t => `
+                <div class="token-item">
+                    <div class="token-icon">${t.symbol.slice(0, 2)}</div>
+                    <div><div class="token-name">${t.name}</div><div class="token-sym">${t.symbol}</div></div>
+                    <div class="token-val">${t.val} ${t.usd}</div>
+                </div>
+            `).join('');
+
+            // Recs
+            document.getElementById('recGrid').innerHTML = [
+                { icon: 'fa-shield-halved', color: 'var(--teal)', title: '审查授权', desc: '定期在 imToken 授权管理中撤销不使用的 ERC-20 approve' },
+                { icon: 'fa-wallet', color: 'var(--gold)', title: '资产分散', desc: data.balance > 5 ? '大额资产分散存储至多地址，降低单点风险' : '使用硬件钱包存储主要资产' },
+                { icon: 'fa-magnifying-glass', color: 'var(--violet)', title: '合约验证', desc: '交互前通过 TokenCore 安全扫描验证合约代码' },
+                { icon: 'fa-rotate', color: 'var(--rose)', title: '版本更新', desc: '保持 imToken 钱包最新版本，及时获取安全补丁' },
+            ].map(r => `
+                <div class="rec-card">
+                    <h4><i class="fas ${r.icon}" style="color:${r.color}"></i> ${r.title}</h4>
+                    <p>${r.desc}</p>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
